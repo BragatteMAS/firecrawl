@@ -1,0 +1,20 @@
+# Self-hosted overrides - auto-merged com docker-compose.yaml pelo Docker Compose
+# Ref: https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    environment:
+      - SEARXNG_BASE_URL=http://searxng:8080
+    volumes:
+      - ./searxng-settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - backend
+    ports:
+      - "8080:8080"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+        compress: "true"

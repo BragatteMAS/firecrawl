@@ -1,0 +1,33 @@
+model_list:
+  # gpt-4o-mini → claude-haiku-4-5 (rapido, barato)
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: anthropic/claude-haiku-4-5-20251001
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # gpt-4o → claude-sonnet-4-20250514 (balanceado)
+  - model_name: gpt-4o
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # gpt-4.1 → claude-sonnet-4-20250514 (alta qualidade)
+  - model_name: gpt-4.1
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # o3-mini → claude-sonnet-4-20250514 (reasoning)
+  - model_name: o3-mini
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # Embeddings - rota para OpenAI se disponivel, senao fallback
+  - model_name: text-embedding-3-small
+    litellm_params:
+      model: openai/text-embedding-3-small
+      api_key: os.environ/OPENAI_API_KEY
+
+general_settings:
+  drop_params: true

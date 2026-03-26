@@ -18,3 +18,32 @@ services:
         max-size: "5m"
         max-file: "2"
         compress: "true"
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    volumes:
+      - ./litellm-config.yml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    networks:
+      - backend
+    ports:
+      - "4000:4000"
+    mem_limit: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+        compress: "true"
+
+  # Override API para usar LiteLLM como proxy OpenAI
+  api:
+    environment:
+      OPENAI_BASE_URL: http://litellm:4000/v1
+      OPENAI_API_KEY: sk-litellm-local
+    depends_on:
+      litellm:
+        condition: service_started

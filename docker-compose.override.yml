@@ -19,36 +19,42 @@ services:
         max-file: "2"
         compress: "true"
 
-  ollama:
-    image: ollama/ollama:latest
-    volumes:
-      - ollama-data:/root/.ollama
-    networks:
-      - backend
-    ports:
-      - "11434:11434"
-    mem_limit: 6G
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "5m"
-        max-file: "2"
-        compress: "true"
+  # --- OLLAMA (descomentado) ---
+  # Para ativar: descomentar bloco abaixo + bloco do volume + env do api
+  # Requer 32GB+ RAM. Depois: docker compose up -d && docker compose exec ollama ollama pull qwen3:32b
+  #
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #   networks:
+  #     - backend
+  #   ports:
+  #     - "11434:11434"
+  #   mem_limit: 24G
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "5m"
+  #       max-file: "2"
+  #       compress: "true"
 
-  # Override para 16GB RAM: reduzir limites + Ollama
+  # Override para 16GB RAM
   api:
-    environment:
-      OLLAMA_BASE_URL: http://ollama:11434/api
-      MODEL_NAME: qwen3:30b-a3b
-    depends_on:
-      ollama:
-        condition: service_started
     mem_limit: 4G
     memswap_limit: 4G
+    # --- Descomentar para ativar Ollama ---
+    # environment:
+    #   OLLAMA_BASE_URL: http://ollama:11434/api
+    #   MODEL_NAME: qwen3:32b
+    # depends_on:
+    #   ollama:
+    #     condition: service_started
 
   playwright-service:
     mem_limit: 2G
     memswap_limit: 2G
 
-volumes:
-  ollama-data:
+# --- Descomentar para ativar Ollama ---
+# volumes:
+#   ollama-data:

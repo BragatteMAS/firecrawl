@@ -19,19 +19,15 @@ services:
         max-file: "2"
         compress: "true"
 
-  litellm:
-    image: ghcr.io/berriai/litellm:main-latest
-    environment:
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
+  ollama:
+    image: ollama/ollama:latest
     volumes:
-      - ./litellm-config.yml:/app/config.yaml:ro
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
+      - ollama-data:/root/.ollama
     networks:
       - backend
     ports:
-      - "4000:4000"
-    mem_limit: 512M
+      - "11434:11434"
+    mem_limit: 6G
     logging:
       driver: "json-file"
       options:
@@ -39,11 +35,20 @@ services:
         max-file: "2"
         compress: "true"
 
-  # Override API para usar LiteLLM como proxy OpenAI
+  # Override para 16GB RAM: reduzir limites + Ollama
   api:
     environment:
-      OPENAI_BASE_URL: http://litellm:4000/v1
-      OPENAI_API_KEY: sk-litellm-local
+      OLLAMA_BASE_URL: http://ollama:11434/api
+      MODEL_NAME: qwen3:30b-a3b
     depends_on:
-      litellm:
+      ollama:
         condition: service_started
+    mem_limit: 4G
+    memswap_limit: 4G
+
+  playwright-service:
+    mem_limit: 2G
+    memswap_limit: 2G
+
+volumes:
+  ollama-data:
